@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# gta-achievements            the window
+# gta-achievements guide      the panel over the game (again: closes it)
+# gta-achievements start      wait in the background for unlocks (a game has started)
+# gta-achievements stop       the game has closed: leave, unless a window is open
+# gta-achievements test       show a popup
+# gta-achievements list       print the list
+set -euo pipefail
+app=$(dirname "$(readlink -f "$0")")/app
+qs=$(command -v qs || command -v quickshell) || { echo "Quickshell isn't installed: https://quickshell.org" >&2; exit 1; }
+ask() { "$qs" ipc -p "$app" call achievements "$@" >/dev/null 2>&1; }
+# Asks the running app, starting it first if needed.
+tell() {
+  ask "$@" && return
+  "$qs" -p "$app" -n -d >/dev/null 2>&1 || true
+  for _ in $(seq 50); do ask "$@" && return; sleep 0.1; done
+  echo "The app didn't start. See why with: $qs -p '$app'" >&2; exit 1
+}
+case ${1:-window} in
+  window|guide|test) tell "${1:-window}" ;;
+  start) tell game true ;;
+  stop)  ask game false || true ;;
+  list)  exec python3 -I "$app/tracker.py" list ;;
+  *)     sed -n '2,/^set /p' "$(readlink -f "$0")" | sed '$d; s/^# \{0,1\}//'; exit 1 ;;
+esac

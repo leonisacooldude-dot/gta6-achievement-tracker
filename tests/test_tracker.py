@@ -1,0 +1,171 @@
+import json, os, pathlib, sys, tempfile, unittest
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "app"))
+import tracker as t
+
+LIST = json.loads((pathlib.Path(t.__file__).parent / "achievements.json").read_text())
+A, B, C = LIST[13]["slug"], LIST[14]["slug"], LIST[15]["slug"]
+NOW = 1.79e9
+
+
+def game(*ids, percent="100", ms=int(NOW * 1000) - 5000):
+    body = json.dumps({"action": "progressUpdate", "titleId": "1", "userId": "2",
+                       "achievements": [{"id": str(i), "percentComplete": percent} for i in ids]})
+    return json.dumps({"time_ms": ms, "body": body}) + "\n"
+
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        self.dir = pathlib.Path(tmp.name); self.file = self.dir / "a.jsonl"; self.now = NOW
+        self.list = [dict(a, id=n + 1) for n, a in enumerate(LIST)]     # numbers for the tests only
+
+    def new(self, synced=True, numbered=True):
+        tr = t.Tracker(self.list if numbered else LIST, [self.file], self.dir / "data", lambda: self.now)
+        if not tr.profiles: self.make(tr)
+        if synced: tr.state["synced"] = True
+        return tr
+
+    def make(self, tr, name="Tommy"):
+        self.assertTrue(tr.command({"cmd": "profile-new", "name": name, "icon": "gem", "colour": "theme"}))
+        return tr.now["active"]
+
+    def add(self, text):
+        with open(self.file, "a") as f: f.write(text)
+
+    def test_unlock_once_over_retries_and_restarts(self):
+        tr = self.new(); self.assertEqual(tr.poll(), (False, [], 0))
+        self.add(game(14)); _, news, _ = tr.poll()
+        self.assertEqual(news, [{"slug": A, "id": "14"}])
+        self.assertEqual(tr.view()["score"], 100)
+        self.add(game(14)); self.assertEqual(tr.poll()[1], [])
+        tr = self.new(); self.assertEqual(tr.poll()[1], [])
+        self.file.unlink(); self.add(game(14, 15))                       # file made anew by the game
+        self.assertEqual([n["slug"] for n in tr.poll()[1]], [B])
+
+    def test_half_a_line_waits(self):
+        tr = self.new(); line = game(14)
+        self.add(line[:40]); self.assertEqual(tr.poll()[1], [])
+        self.add(line[40:]); self.assertEqual(len(tr.poll()[1]), 1)
+
+    def test_rubbish_is_passed_over(self):
+        tr = self.new()
+        deep = "[" * 100000
+        for bad in ["", "{", "[]", "null", "7", '{"body":5}', '{"body":"x"}', '{"body":"[]"}', '{"body":null}', deep,
+                    '{"id":1e999}', '{"id":-1}', '{"id":1000}', '{"id":"1 "}', '{"id":"١"}', '{"id":3,"percent":101}',
+                    '{"id":3,"percent":-5}', '{"slug":"../../x"}', '{"slug":"no-such"}', '{"achievements":{"id":1}}',
+                    '{"time_ms":"x","achievements":[4,null]}', "\x00\xff", json.dumps({"body": deep})]:
+            self.add(bad + "\n")
+        self.assertEqual(tr.poll()[1], [])
+        self.assertEqual((tr.state["unlocked"], tr.state["unknown"]), ({}, {}))
+        self.add(game(14)); self.assertEqual(len(tr.poll()[1]), 1)
+
+    def test_a_huge_line_is_passed_over(self):
+        tr = self.new(); self.add("x" * (3 << 20) + "\n" + game(14))
+        news = [n for _ in range(6) for n in tr.poll()[1]]
+        self.assertEqual(len(news), 1)
+
+    def test_only_plain_files_are_read(self):
+        real = self.dir / "real"; real.write_text(game(14)); self.file.symlink_to(real)
+        tr = self.new(); self.assertEqual(tr.poll()[1], [])
+        self.file.unlink(); os.mkfifo(self.file); self.assertEqual(tr.poll()[1], [])
+
+    def test_progress(self):
+        tr = self.new(); self.add(game(14, percent="40")); self.assertEqual(tr.poll()[1], [])
+        self.assertEqual(tr.view()["list"][13]["progress"], 40)
+        self.add(game(14, percent="20")); tr.poll(); self.assertEqual(tr.view()["list"][13]["progress"], 40)
+        self.add(game(14)); tr.poll(); self.assertTrue(tr.view()["list"][13]["unlocked"])
+
+    def test_times_that_make_no_sense_become_now(self):
+        tr = self.new(); self.add(game(14, ms=10**15) + game(15, ms=3) + game(16)); tr.poll()
+        self.assertEqual([tr.state["unlocked"][s]["time"] for s in (A, B, C)], [int(NOW), int(NOW), int(NOW) - 5])
+
+    def test_first_sync_is_announced_as_one(self):
+        tr = self.new(synced=False)
+        for i in (14, 15, 16):
+            self.add(game(i)); self.assertEqual(tr.poll()[1:], ([], 0)); self.now += 3
+        self.assertEqual(tr.view()["count"], 3)
+        self.now += 30; self.assertEqual(tr.poll()[1:], ([], 3))
+        self.add(game(17)); self.assertEqual(len(tr.poll()[1]), 1)
+
+    def test_first_ever_unlock_alone_is_announced(self):
+        tr = self.new(synced=False); self.add(game(14)); tr.poll(); self.now += 30
+        self.assertEqual(tr.poll()[1], [{"slug": A, "id": "14"}])
+
+    def test_number_without_a_name(self):
+        tr = self.new(numbered=False); self.add(game(51)); self.assertEqual(tr.poll()[1], [{"slug": "", "id": "51"}])
+        self.add(game(51)); self.assertEqual(tr.poll()[1], [])
+        self.assertFalse(tr.command({"cmd": "assign", "id": "9", "slug": A}))
+        self.assertTrue(tr.command({"cmd": "assign", "id": "51", "slug": A}))
+        tr = self.new(numbered=False); view = tr.view()
+        self.assertEqual((view["count"], view["unknown"]), (1, []))
+        self.assertTrue(tr.command({"cmd": "unassign", "slug": A}))
+        self.assertEqual((tr.view()["count"], len(tr.view()["unknown"])), (0, 1))
+
+    def test_by_hand_and_by_slug(self):
+        tr = self.new(); self.assertTrue(tr.command({"cmd": "mark", "slug": A, "on": True}))
+        self.add(json.dumps({"slug": A}) + "\n" + json.dumps({"slug": B}) + "\n")
+        self.assertEqual([n["slug"] for n in tr.poll()[1]], [B])
+        tr.command({"cmd": "mark", "slug": A, "on": False}); self.assertEqual(tr.view()["count"], 1)
+        for bad in ({}, {"cmd": "mark"}, {"cmd": "mark", "slug": "x"}, {"cmd": "rm", "slug": A}):
+            self.assertFalse(tr.command(bad))
+
+    def test_secrets_stay_hidden(self):
+        tr = self.new(); hidden = [r for r in tr.view()["list"] if r["hidden"]]; self.assertEqual(len(hidden), 28)
+        tr.command({"cmd": "reveal", "slug": hidden[0]["slug"]}); tr.command({"cmd": "mark", "slug": hidden[1]["slug"], "on": True})
+        self.assertEqual(sum(r["hidden"] for r in self.new().view()["list"]), 26)
+
+    def test_damaged_files_are_kept_aside(self):
+        tr = self.new(); self.add(game(14)); tr.poll(); id = tr.now["active"]
+        (self.dir / "data/now.json").write_text("[1")       # the profile is found again, and nothing is news twice
+        tr = self.new(); self.assertEqual((tr.now["active"], tr.poll()[1], tr.view()["count"]), (id, [], 1))
+        (self.dir / f"data/profiles/{id}.json").write_text("{oops")
+        self.assertEqual(self.new().view()["count"], 0); self.assertTrue((self.dir / f"data/profiles/{id}.damaged").exists())
+
+    def test_unlocks_wait_for_the_first_profile(self):
+        tr = t.Tracker(self.list, [self.file], self.dir / "data", lambda: self.now)
+        self.add(game(14)); self.assertEqual(tr.poll(), (False, [], 0))
+        self.assertIsNone(tr.view()["profile"]); self.assertFalse(tr.command({"cmd": "mark", "slug": A, "on": True}))
+        self.make(tr); tr.poll(); self.assertEqual(tr.view()["count"], 1)
+
+    def test_profiles_are_apart(self):
+        tr = self.new(); one = tr.now["active"]; self.add(game(14)); tr.poll()
+        two = self.make(tr, "Lance"); tr.state["synced"] = True
+        self.assertEqual((tr.poll()[1], tr.view()["count"]), ([], 0))         # not what one unlocked before
+        self.add(game(15)); self.assertEqual([n["slug"] for n in tr.poll()[1]], [B])
+        tr = self.new(); self.assertEqual(tr.now["active"], two)              # remembered
+        tr.command({"cmd": "profile-use", "id": one}); self.assertEqual(list(tr.state["unlocked"]), [A])
+        self.assertEqual([(p["name"], p["count"]) for p in tr.view()["profiles"]], [("Tommy", 1), ("Lance", 1)])
+        self.assertTrue(tr.command({"cmd": "profile-delete", "id": one})); self.assertEqual(tr.now["active"], two)
+        self.assertTrue(tr.command({"cmd": "profile-delete", "id": two})); self.assertIsNone(tr.view()["profile"])
+        self.assertEqual(list((self.dir / "data/profiles").glob("*")), [])
+
+    def test_profile_names(self):
+        for name, kept in [("  Tommy \n V ", "Tommy V"), ("Zo\u0065\u0308", "Zo\u00eb"), ("\u202eevil\x00", "evil"), ("x" * 24, "x" * 24),
+                           ("x" * 25, ""), ("", ""), (" ", ""), (None, ""), (5, "")]:
+            self.assertEqual(t.clean_name(name), kept)
+        tr = self.new(); id = tr.now["active"]; good = {"name": "A", "icon": "gem", "colour": "theme"}
+        for bad in ({"icon": "x"}, {"colour": "red"}, {"name": ""}, {"icon": []}, {"colour": {}}):
+            self.assertFalse(tr.command({"cmd": "profile-new", **good, **bad}))
+            self.assertFalse(tr.command({"cmd": "profile-edit", "id": id, **good, **bad}))
+        for bad in ("../../x", "", None, [], "deadbeef"):
+            for what in ("use", "delete", "edit"): self.assertFalse(tr.command({"cmd": "profile-" + what, "id": bad, **good}))
+        self.assertFalse(tr.command({"cmd": "profile-x", "id": id})); self.assertEqual(len(tr.profiles), 1)
+        self.assertTrue(tr.command({"cmd": "profile-edit", "id": id, **good})); self.assertEqual(self.new().state["name"], "A")
+
+
+    def test_settings_and_shots(self):
+        old, t.CONFIG = t.CONFIG, self.dir / "c/config.json"; self.addCleanup(setattr, t, "CONFIG", old)
+        tr = self.new(); tr.command({"cmd": "setting", "key": "sound", "value": False})
+        t.CONFIG.write_text('{"sources": ["x"], "sound": false}')
+        for key, value in [("screenshots", True), ("screenshotTool", "grim"), ("screenshotTool", "a b"), ("sources", []), ("sound", 1), (None, True)]:
+            tr.command({"cmd": "setting", "key": key, "value": value})
+        self.assertEqual(t.config(), {"sources": ["x"], "sound": False, "screenshots": True, "screenshotTool": "grim"})
+        t.CONFIG.write_text("{half"); self.assertFalse(t.set_config("sound", True)); self.assertEqual(t.CONFIG.read_text(), "{half")
+        id = tr.now["active"]; shot = {"cmd": "shot", "slug": A, "profile": id, "file": "/x/a.png"}
+        self.assertFalse(tr.command(shot)); tr.command({"cmd": "mark", "slug": A, "on": True})
+        for bad in ({"file": "x"}, {"file": 5}, {"profile": None}, {"slug": "x"}, {"slug": B}): self.assertFalse(tr.command({**shot, **bad}))
+        self.assertTrue(tr.command(shot)); self.assertEqual(self.new().view()["list"][13]["shot"], "/x/a.png")
+
+
+if __name__ == "__main__":
+    unittest.main()

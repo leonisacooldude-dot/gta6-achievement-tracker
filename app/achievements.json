@@ -1,0 +1,497 @@
+[
+ {
+  "slug": "vice-got-a-price",
+  "name": "Vice Got a Price!",
+  "score": 0,
+  "secret": false,
+  "kind": "gold",
+  "how": "Unlock every other achievement.",
+  "id": null
+ },
+ {
+  "slug": "just-like-paradise",
+  "name": "Just Like Paradise",
+  "score": 5,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission Gone Fishing.",
+  "id": null
+ },
+ {
+  "slug": "paradise-lost",
+  "name": "Paradise Lost",
+  "score": 20,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish chapter 1.",
+  "id": null
+ },
+ {
+  "slug": "t-s-ass-drug-money",
+  "name": "T**s Ass Drug Money",
+  "score": 20,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish chapter 2.",
+  "id": null
+ },
+ {
+  "slug": "vice-city-baby",
+  "name": "Vice City, Baby!",
+  "score": 20,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish chapter 3.",
+  "id": null
+ },
+ {
+  "slug": "top-of-the-world-ma",
+  "name": "Top Of The World, Ma",
+  "score": 20,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish chapter 4.",
+  "id": null
+ },
+ {
+  "slug": "you-gotta-know-when-to-get-off",
+  "name": "You Gotta Know When to Get Off",
+  "score": 50,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the last mission.",
+  "id": null
+ },
+ {
+  "slug": "trust",
+  "name": "Trust",
+  "score": 10,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission Breakfast Run.",
+  "id": null
+ },
+ {
+  "slug": "break-the-bank",
+  "name": "Break the Bank",
+  "score": 25,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission The Cartel Heist.",
+  "id": null
+ },
+ {
+  "slug": "family-matters",
+  "name": "Family Matters",
+  "score": 15,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission Child's Play.",
+  "id": null
+ },
+ {
+  "slug": "dwnfall",
+  "name": "DWNFALL",
+  "score": 15,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission Headliners.",
+  "id": null
+ },
+ {
+  "slug": "hi-jacked",
+  "name": "Hi-Jacked",
+  "score": 25,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission VCIA Takedown.",
+  "id": null
+ },
+ {
+  "slug": "snow-storm",
+  "name": "Snow Storm",
+  "score": 25,
+  "secret": true,
+  "kind": "story",
+  "how": "Finish the mission Operation Savage Glory.",
+  "id": null
+ },
+ {
+  "slug": "a-long-road",
+  "name": "A Long Road",
+  "score": 100,
+  "secret": false,
+  "kind": "gold",
+  "how": "Reach 100% completion.",
+  "id": null
+ },
+ {
+  "slug": "cunning-stunts",
+  "name": "Cunning Stunts",
+  "score": 40,
+  "secret": false,
+  "kind": "play",
+  "how": "Complete 250 stunts.",
+  "id": null
+ },
+ {
+  "slug": "master-of-none",
+  "name": "Master of None",
+  "score": 20,
+  "secret": false,
+  "kind": "play",
+  "how": "Try every kind of activity once.",
+  "id": null
+ },
+ {
+  "slug": "the-shootist",
+  "name": "The Shootist",
+  "score": 40,
+  "secret": false,
+  "kind": "play",
+  "how": "Get gold in every shooting range challenge.",
+  "id": null
+ },
+ {
+  "slug": "top-fun",
+  "name": "Top Fun",
+  "score": 15,
+  "secret": false,
+  "kind": "play",
+  "how": "Win a drone race at every location.",
+  "id": null
+ },
+ {
+  "slug": "earn-cash-not-kudos",
+  "name": "Earn Cash, Not Kudos",
+  "score": 20,
+  "secret": false,
+  "kind": "play",
+  "how": "Win 20 different races.",
+  "id": null
+ },
+ {
+  "slug": "baited-my-tackle",
+  "name": "Baited My Tackle",
+  "score": 10,
+  "secret": false,
+  "kind": "play",
+  "how": "Beat Cal in a fishing challenge.",
+  "id": null
+ },
+ {
+  "slug": "stick-fiddler",
+  "name": "Stick Fiddler",
+  "score": 10,
+  "secret": false,
+  "kind": "play",
+  "how": "Finish an arcade game.",
+  "id": null
+ },
+ {
+  "slug": "road-to-rehabilitation",
+  "name": "Road to Rehabilitation",
+  "score": 15,
+  "secret": true,
+  "kind": "people",
+  "how": "Finish Andy's last mission.",
+  "id": null
+ },
+ {
+  "slug": "this-was-no-boat-accident",
+  "name": "This Was No Boat Accident",
+  "score": 15,
+  "secret": true,
+  "kind": "people",
+  "how": "Finish Kenton's last mission.",
+  "id": null
+ },
+ {
+  "slug": "the-lone-rider",
+  "name": "The Lone Rider",
+  "score": 15,
+  "secret": true,
+  "kind": "people",
+  "how": "Finish Billy's last mission.",
+  "id": null
+ },
+ {
+  "slug": "strangers-freaks",
+  "name": "Strangers & Freaks",
+  "score": 30,
+  "secret": false,
+  "kind": "people",
+  "how": "Finish 8 strangers' mission strands.",
+  "id": null
+ },
+ {
+  "slug": "supply-demand",
+  "name": "Supply & Demand",
+  "score": 20,
+  "secret": true,
+  "kind": "people",
+  "how": "Finish Randy's last mission.",
+  "id": null
+ },
+ {
+  "slug": "spin-on-this",
+  "name": "Spin On This!",
+  "score": 15,
+  "secret": true,
+  "kind": "people",
+  "how": "Finish Tyrone's last mission.",
+  "id": null
+ },
+ {
+  "slug": "positive-mental-attitude",
+  "name": "Positive Mental Attitude",
+  "score": 10,
+  "secret": false,
+  "kind": "explore",
+  "how": "Meditate at every spot in Leonida.",
+  "id": null
+ },
+ {
+  "slug": "fair-game",
+  "name": "Fair Game",
+  "score": 15,
+  "secret": true,
+  "kind": "people",
+  "how": "Hunt a unique animal for Bret.",
+  "id": null
+ },
+ {
+  "slug": "dont-touch-my-deck",
+  "name": "Don't Touch My Deck",
+  "score": 30,
+  "secret": false,
+  "kind": "explore",
+  "how": "Complete 3 sets of collectible cards.",
+  "id": null
+ },
+ {
+  "slug": "you-wainker",
+  "name": "You WAiNKer!",
+  "score": 30,
+  "secret": false,
+  "kind": "explore",
+  "how": "WAiNK at 100 locations.",
+  "id": null
+ },
+ {
+  "slug": "one-last-thing",
+  "name": "One Last Thing",
+  "score": 5,
+  "secret": false,
+  "kind": "play",
+  "how": "Complete 50 challenges.",
+  "id": null
+ },
+ {
+  "slug": "hot-together",
+  "name": "Hot Together",
+  "score": 20,
+  "secret": false,
+  "kind": "crime",
+  "how": "With your partner, escape a 4-star wanted level.",
+  "id": null
+ },
+ {
+  "slug": "retail-therapy",
+  "name": "Retail Therapy",
+  "score": 20,
+  "secret": false,
+  "kind": "crime",
+  "how": "With your partner, rob 3 shops in a row without losing your wanted level.",
+  "id": null
+ },
+ {
+  "slug": "whip-it-good",
+  "name": "Whip It Good",
+  "score": 20,
+  "secret": false,
+  "kind": "explore",
+  "how": "Discover 100 vehicles.",
+  "id": null
+ },
+ {
+  "slug": "gunslinger",
+  "name": "Gunslinger",
+  "score": 10,
+  "secret": false,
+  "kind": "crime",
+  "how": "Take down 5 enemies in one use of Combat Focus.",
+  "id": null
+ },
+ {
+  "slug": "catch-me-if-you-can",
+  "name": "Catch Me If You Can",
+  "score": 10,
+  "secret": true,
+  "kind": "crime",
+  "how": "Take a passenger jet from the gate at VCIA.",
+  "id": null
+ },
+ {
+  "slug": "challenging-tank",
+  "name": "Challenging Tank",
+  "score": 10,
+  "secret": true,
+  "kind": "crime",
+  "how": "Get into a military tank.",
+  "id": null
+ },
+ {
+  "slug": "sneakthief",
+  "name": "Sneakthief",
+  "score": 10,
+  "secret": false,
+  "kind": "crime",
+  "how": "Rob a jewelry store without being detected.",
+  "id": null
+ },
+ {
+  "slug": "maximum-withdrawal",
+  "name": "Maximum Withdrawal",
+  "score": 40,
+  "secret": false,
+  "kind": "crime",
+  "how": "Rob 5 bank vaults and get away.",
+  "id": null
+ },
+ {
+  "slug": "a-classic-blitz-play",
+  "name": "A Classic Blitz Play",
+  "score": 10,
+  "secret": false,
+  "kind": "crime",
+  "how": "Rob an armored truck and get away.",
+  "id": null
+ },
+ {
+  "slug": "the-goodtime-state",
+  "name": "The Goodtime State",
+  "score": 20,
+  "secret": false,
+  "kind": "explore",
+  "how": "Explore all of Leonida.",
+  "id": null
+ },
+ {
+  "slug": "pest-control",
+  "name": "Pest Control",
+  "score": 20,
+  "secret": false,
+  "kind": "crime",
+  "how": "Rob an illegal operation of every gang.",
+  "id": null
+ },
+ {
+  "slug": "in-the-beginning",
+  "name": "In The Beginning...",
+  "score": 5,
+  "secret": true,
+  "kind": "explore",
+  "how": "Have a cocktail with a view on Ocean Beach.",
+  "id": null
+ },
+ {
+  "slug": "capital-offense",
+  "name": "Capital Offense",
+  "score": 5,
+  "secret": true,
+  "kind": "crime",
+  "how": "Smash a vehicle out of a showroom.",
+  "id": null
+ },
+ {
+  "slug": "lets-go-bowling",
+  "name": "Let's Go Bowling",
+  "score": 5,
+  "secret": true,
+  "kind": "crime",
+  "how": "Do the job at the Kolt & Associates bowling alley.",
+  "id": null
+ },
+ {
+  "slug": "personal-best",
+  "name": "Personal Best",
+  "score": 5,
+  "secret": true,
+  "kind": "play",
+  "how": "Train with your partner until both have full Strength.",
+  "id": null
+ },
+ {
+  "slug": "actions-speak-louder",
+  "name": "Actions Speak Louder",
+  "score": 5,
+  "secret": true,
+  "kind": "play",
+  "how": "Make 500 choices that shape your Criminal Profile.",
+  "id": null
+ },
+ {
+  "slug": "bad-luck-i-guess",
+  "name": "Bad Luck, I Guess",
+  "score": 5,
+  "secret": true,
+  "kind": "play",
+  "how": "Get a second chance at something. How exactly isn't known yet.",
+  "id": null
+ },
+ {
+  "slug": "the-truth-is-out-there",
+  "name": "The Truth Is Out There",
+  "score": 5,
+  "secret": true,
+  "kind": "explore",
+  "how": "Get abducted by a UFO.",
+  "id": null
+ },
+ {
+  "slug": "ten-pin",
+  "name": "Ten Pin",
+  "score": 5,
+  "secret": true,
+  "kind": "crime",
+  "how": "Knock enemies over with a melee hit from a moving vehicle.",
+  "id": null
+ },
+ {
+  "slug": "dime-on-the-dollar",
+  "name": "Dime on the Dollar",
+  "score": 20,
+  "secret": false,
+  "kind": "money",
+  "how": "Earn $250,000 by laundering marked bills through contacts.",
+  "id": null
+ },
+ {
+  "slug": "treat-yo-self",
+  "name": "Treat Yo Self",
+  "score": 15,
+  "secret": false,
+  "kind": "money",
+  "how": "Spend $100,000 across all shops.",
+  "id": null
+ },
+ {
+  "slug": "little-boxes",
+  "name": "Little Boxes",
+  "score": 15,
+  "secret": false,
+  "kind": "money",
+  "how": "Buy every garage.",
+  "id": null
+ },
+ {
+  "slug": "on-the-spot",
+  "name": "On the Spot",
+  "score": 15,
+  "secret": false,
+  "kind": "money",
+  "how": "Register 10 vehicles in the Scooter Bros app.",
+  "id": null
+ }
+]
