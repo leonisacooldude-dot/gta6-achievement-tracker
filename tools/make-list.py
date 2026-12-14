@@ -6,7 +6,7 @@ The order is the order players' lists use, and the game's Xbox numbers follow it
 1, the third 2, and so on. Seen from the game on 2026-12-14, 15 of them: 1, 2, 13, 14, 15, 19, 27,
 31, 34, 41, 42, 45, 47, 52 and 54. Every one reported as partly done was one that counts up
 to something. The other numbers follow from the order. The first row, for having all
-the rest, has no number known.
+the rest, has no number known: the tracker gives that one itself ("rest").
 """
 import json, pathlib, re
 
@@ -74,7 +74,7 @@ for number, line in enumerate(TABLE.strip().splitlines()):
     out.append({
         "slug": re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-"),
         "name": name, "score": int(score), "secret": secret == "s", "kind": kind, "how": how,
-        "id": number or None,
+        "id": number or None, **({} if number else {"rest": True}),
     })
 assert len(out) == 55 and len({a["slug"] for a in out}) == 55
 assert sum(a["score"] for a in out) == 1000, sum(a["score"] for a in out)

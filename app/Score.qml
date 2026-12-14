@@ -6,6 +6,7 @@ Row {
     id: root
     property string value
     property color color: Theme.text
+    property color starColor: Qt.colorEqual(color, Theme.text) ? Theme.bright : color
     property int size: Theme.normal
     spacing: size * 0.4
     Shape {
@@ -15,7 +16,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            fillColor: Qt.colorEqual(root.color, Theme.text) ? Theme.bright : root.color
+            fillColor: root.starColor
             strokeColor: fillColor
             strokeWidth: star.s * 0.08
             joinStyle: ShapePath.RoundJoin

@@ -1,5 +1,5 @@
 // The popup: a disc pops up at the bottom of the screen, opens into a pill, and folds away again.
-// Clicks go through it. Several unlocks wait their turn.
+// Clicks go through it. Several unlocks wait their turn. The last of all has its own: Finale.qml.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -8,7 +8,7 @@ import Quickshell.Wayland
 PanelWindow {
     id: win
     property var queue: []
-    property var now: null           // {title, name, score, rare}
+    property var now: null           // {title, name, score, rare, all}
     readonly property bool busy: now !== null
     signal started()
     signal opened()                  // the words can be read
@@ -19,7 +19,7 @@ PanelWindow {
         now = queue[0];
         queue = queue.slice(1);
         started();
-        show.restart();
+        if (now.all) finale.item.play(); else show.restart();
     }
 
     visible: busy
@@ -35,7 +35,20 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "gta-achievements-popup"
 
+    Loader {
+        id: finale
+        anchors.centerIn: parent
+        active: win.now?.all ?? false
+        sourceComponent: Finale {
+            title: win.now?.title ?? ""; name: win.now?.name ?? ""; score: win.now?.score ?? 0
+            room: win.width - 60
+            onOpened: win.opened()
+            onFinished: Qt.callLater(win.next)
+        }
+    }
+
     RectangularShadow {
+        visible: !finale.active
         anchors.fill: pill
         radius: pill.radius
         blur: 30
@@ -45,6 +58,7 @@ PanelWindow {
     }
     Rectangle {
         id: pill
+        visible: !finale.active
         property real open: 0        // 0 = the disc, 1 = the whole pill
         readonly property int full: Math.min(win.width - 60, height + words.implicitWidth + 44)
         anchors.centerIn: parent

@@ -11,6 +11,10 @@ panel that slides in over the game, and a window with all 55, worth 1,000 stars.
 
 ![Popup](shots/popup.png)
 
+Having all the others unlocks the last one, with a popup of its own:
+
+![The last popup, with a turning diamond](shots/finale.gif)
+
 - The 28 secret achievements stay hidden until you unlock them or click one to reveal it.
 - Everyone gets their own profile: a name and a photo or icon, kept on your computer. No email, no password,
   no account anywhere.
@@ -40,6 +44,7 @@ cd gta6-achievement-tracker
 | `./gta-achievements start` | wait in the background for unlocks; run it when the game starts |
 | `./gta-achievements stop` | stop waiting |
 | `./gta-achievements test` | show a popup |
+| `./gta-achievements finale` | show the popup for having them all |
 | `./gta-achievements list` | print the list |
 
 The first time, you make a profile. Click your name at the bottom left to add another, switch, edit or

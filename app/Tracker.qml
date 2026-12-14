@@ -18,7 +18,7 @@ Singleton {
     property var colours: []
     property string folder: ""       // where they are kept
     property bool gameRunning: false // the app stays open while this is set (ipc: game on/off)
-    signal unlocked(var entry)       // {slug, name, score} for the popup
+    signal unlocked(var entry)       // {slug, name, score, all} for the popup
     signal imported(int count)
 
     readonly property var got: list.filter(a => a.unlocked).sort((a, b) => b.time - a.time)
@@ -49,7 +49,7 @@ Singleton {
         else if (s.news.length > 3) imported(s.news.length);
         else for (const n of s.news) {
             const a = list.find(x => x.slug === n.slug);
-            unlocked(a ? { slug: a.slug, name: a.name, score: a.score } : { slug: "", name: "Number " + n.id + " (name it in the app)", score: -1 });
+            unlocked(a ? { slug: a.slug, name: a.name, score: a.score, all: a.rest === true } : { slug: "", name: "Number " + n.id + " (name it in the app)", score: -1 });
         }
     }
 

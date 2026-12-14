@@ -4,6 +4,7 @@
 # gta-achievements start      wait in the background for unlocks (a game has started)
 # gta-achievements stop       the game has closed: leave, unless a window is open
 # gta-achievements test       show a popup
+# gta-achievements finale     show the popup for having them all
 # gta-achievements list       print the list
 set -euo pipefail
 app=$(dirname "$(readlink -f "$0")")/app
@@ -17,7 +18,7 @@ tell() {
   echo "The app didn't start. See why with: $qs -p '$app'" >&2; exit 1
 }
 case ${1:-window} in
-  window|guide|test) tell "${1:-window}" ;;
+  window|guide|test|finale) tell "${1:-window}" ;;
   start) tell game true ;;
   stop)  ask game false || true ;;
   list)  exec python3 -I "$app/tracker.py" list ;;

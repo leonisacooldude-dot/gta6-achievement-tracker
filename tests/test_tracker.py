@@ -95,6 +95,18 @@ class Tests(unittest.TestCase):
         ids = {a["name"]: a["id"] for a in LIST}
         self.assertEqual([ids[n] for n in ("Vice Got a Price!", "A Long Road", "Cunning Stunts", "Whip It Good", "On the Spot")], [None, 13, 14, 34, 54])
 
+    def test_the_last_one_is_given(self):
+        rest = LIST[0]["slug"]; self.assertEqual([a["slug"] for a in LIST if a.get("rest")], [rest])
+        tr = t.Tracker(LIST, [self.file], self.dir / "data", lambda: self.now)
+        tr.command({"cmd": "profile-new", "name": "A", "icon": "gem", "colour": "theme"})
+        self.add(game(*range(1, 54))); tr.poll(); tr.poll(); self.now += 60
+        self.assertEqual(tr.poll()[2], 53); self.assertEqual(tr.poll()[1], [])                  # one is missing
+        self.add(game(54)); self.assertEqual([n["slug"] for n in tr.poll()[1]], ["on-the-spot"])  # its own popup first
+        changed, news, _ = tr.poll(); self.assertTrue(changed); self.assertEqual([n["slug"] for n in news], [rest])
+        self.assertEqual(tr.poll(), (False, [], 0)); self.assertEqual(tr.view()["score"], 1000); self.assertEqual(tr.view()["count"], 55)
+        tr.command({"cmd": "mark", "slug": "on-the-spot", "on": False}); tr.poll(); self.assertNotIn(rest, tr.state["unlocked"])
+        tr.command({"cmd": "mark", "slug": "on-the-spot", "on": True}); self.assertEqual([n["slug"] for n in tr.poll()[1]], [rest])
+
     def test_number_without_a_name(self):
         tr = self.new(numbered=False); self.add(game(51)); self.assertEqual(tr.poll()[1], [{"slug": "", "id": "51"}])
         self.add(game(51)); self.assertEqual(tr.poll()[1], [])

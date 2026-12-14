@@ -196,7 +196,7 @@ class Tracker:
         for source in self.sources:
             for line in source.lines():
                 news += filter(None, (self.take(*report) for report in parse(line)))
-        imported = 0
+        imported, quiet = 0, not news and not self.first
         if not self.state["synced"]:
             if news:
                 self.first, self.last_first, news = self.first + news, self.clock(), []
@@ -207,10 +207,24 @@ class Tracker:
                 else:
                     imported = len(self.first)
                 self.first = []
+        if quiet:                                       # on its own, after the popup of the last one
+            news = self.all_the_rest()
         changed = json.dumps([self.state, self.now], sort_keys=True) != before
         if changed:
             self.save()
         return changed, news, imported
+
+    def all_the_rest(self):
+        """The achievement for having every other: the game doesn't report it, so it is given here."""
+        got, news = self.state["unlocked"], []
+        for a in (a for a in self.list if a.get("rest")):
+            done = all(b["slug"] in got for b in self.list if b is not a)
+            if done and a["slug"] not in got:
+                got[a["slug"]] = {"time": int(self.clock()), "by": "rest"}
+                news.append({"slug": a["slug"], "id": ""})
+            elif not done and got.get(a["slug"], {}).get("by") == "rest":     # a tick was taken off again
+                del got[a["slug"]]
+        return news
 
     def command(self, cmd):
         """A click in the app. True if something changed."""

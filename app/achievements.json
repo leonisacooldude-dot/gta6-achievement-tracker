@@ -6,7 +6,8 @@
   "secret": false,
   "kind": "gold",
   "how": "Unlock every other achievement.",
-  "id": null
+  "id": null,
+  "rest": true
  },
  {
   "slug": "just-like-paradise",
