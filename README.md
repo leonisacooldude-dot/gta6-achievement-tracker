@@ -67,8 +67,9 @@ Each line is one JSON object:
 | `time_ms` | when, in milliseconds since 1970. Left out: now |
 
 `{"achievements": [...]}` holds several at once. Lines that make no sense are passed over, and something
-you already have is never announced twice. While there is no profile yet, unlocks wait in the file. The public lists don't say which Xbox number belongs to which
-achievement, so a number the tracker doesn't know shows up in the window for you to name once.
+you already have is never announced twice. While there is no profile yet, unlocks wait in the file. The
+Xbox numbers 1 to 54 are built in; 15 of them were checked against the game and the rest follow from the
+order. A number the tracker doesn't know shows up in the window for you to name once.
 
 ## Settings
 

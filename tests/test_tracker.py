@@ -20,7 +20,7 @@ class Tests(unittest.TestCase):
         self.list = [dict(a, id=n + 1) for n, a in enumerate(LIST)]     # numbers for the tests only
 
     def new(self, synced=True, numbered=True):
-        tr = t.Tracker(self.list if numbered else LIST, [self.file], self.dir / "data", lambda: self.now)
+        tr = t.Tracker(self.list if numbered else [dict(a, id=None) for a in LIST], [self.file], self.dir / "data", lambda: self.now)
         if not tr.profiles: self.make(tr)
         if synced: tr.state["synced"] = True
         return tr
@@ -90,6 +90,10 @@ class Tests(unittest.TestCase):
     def test_first_ever_unlock_alone_is_announced(self):
         tr = self.new(synced=False); self.add(game(14)); tr.poll(); self.now += 30
         self.assertEqual(tr.poll()[1], [{"slug": A, "id": "14"}])
+
+    def test_the_numbers_of_the_game(self):
+        ids = {a["name"]: a["id"] for a in LIST}
+        self.assertEqual([ids[n] for n in ("Vice Got a Price!", "A Long Road", "Cunning Stunts", "Whip It Good", "On the Spot")], [None, 13, 14, 34, 54])
 
     def test_number_without_a_name(self):
         tr = self.new(numbered=False); self.add(game(51)); self.assertEqual(tr.poll()[1], [{"slug": "", "id": "51"}])

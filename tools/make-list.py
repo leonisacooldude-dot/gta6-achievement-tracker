@@ -2,12 +2,13 @@
 """Writes app/achievements.json. Edit the table here, then run it.
 
 Columns: name | points | secret | kind | how to get it
-The order is the order players' lists use; the Xbox ID is kept apart ("id"), because a list's
-order is no proof of it. IDS_CONFIRMED says which numbers have been seen from the game itself.
+The order is the order players' lists use, and the game's Xbox numbers follow it: the second row is
+1, the third 2, and so on. Seen from the game on 2026-12-14, 15 of them: 1, 2, 13, 14, 15, 19, 27,
+31, 34, 41, 42, 45, 47, 52 and 54. Every one reported as partly done was one that counts up
+to something. The other numbers follow from the order. The first row, for having all
+the rest, has no number known.
 """
 import json, pathlib, re
-
-IDS_CONFIRMED = {}     # name -> Xbox ID
 
 TABLE = """
 Vice Got a Price!|0||gold|Unlock every other achievement.
@@ -68,12 +69,12 @@ On the Spot|15||money|Register 10 vehicles in the Scooter Bros app.
 """
 
 out = []
-for line in TABLE.strip().splitlines():
+for number, line in enumerate(TABLE.strip().splitlines()):
     name, score, secret, kind, how = line.split("|")
     out.append({
         "slug": re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-"),
         "name": name, "score": int(score), "secret": secret == "s", "kind": kind, "how": how,
-        "id": IDS_CONFIRMED.get(name),
+        "id": number or None,
     })
 assert len(out) == 55 and len({a["slug"] for a in out}) == 55
 assert sum(a["score"] for a in out) == 1000, sum(a["score"] for a in out)

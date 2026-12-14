@@ -15,7 +15,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission Gone Fishing.",
-  "id": null
+  "id": 1
  },
  {
   "slug": "paradise-lost",
@@ -24,7 +24,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish chapter 1.",
-  "id": null
+  "id": 2
  },
  {
   "slug": "t-s-ass-drug-money",
@@ -33,7 +33,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish chapter 2.",
-  "id": null
+  "id": 3
  },
  {
   "slug": "vice-city-baby",
@@ -42,7 +42,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish chapter 3.",
-  "id": null
+  "id": 4
  },
  {
   "slug": "top-of-the-world-ma",
@@ -51,7 +51,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish chapter 4.",
-  "id": null
+  "id": 5
  },
  {
   "slug": "you-gotta-know-when-to-get-off",
@@ -60,7 +60,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the last mission.",
-  "id": null
+  "id": 6
  },
  {
   "slug": "trust",
@@ -69,7 +69,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission Breakfast Run.",
-  "id": null
+  "id": 7
  },
  {
   "slug": "break-the-bank",
@@ -78,7 +78,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission The Cartel Heist.",
-  "id": null
+  "id": 8
  },
  {
   "slug": "family-matters",
@@ -87,7 +87,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission Child's Play.",
-  "id": null
+  "id": 9
  },
  {
   "slug": "dwnfall",
@@ -96,7 +96,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission Headliners.",
-  "id": null
+  "id": 10
  },
  {
   "slug": "hi-jacked",
@@ -105,7 +105,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission VCIA Takedown.",
-  "id": null
+  "id": 11
  },
  {
   "slug": "snow-storm",
@@ -114,7 +114,7 @@
   "secret": true,
   "kind": "story",
   "how": "Finish the mission Operation Savage Glory.",
-  "id": null
+  "id": 12
  },
  {
   "slug": "a-long-road",
@@ -123,7 +123,7 @@
   "secret": false,
   "kind": "gold",
   "how": "Reach 100% completion.",
-  "id": null
+  "id": 13
  },
  {
   "slug": "cunning-stunts",
@@ -132,7 +132,7 @@
   "secret": false,
   "kind": "play",
   "how": "Complete 250 stunts.",
-  "id": null
+  "id": 14
  },
  {
   "slug": "master-of-none",
@@ -141,7 +141,7 @@
   "secret": false,
   "kind": "play",
   "how": "Try every kind of activity once.",
-  "id": null
+  "id": 15
  },
  {
   "slug": "the-shootist",
@@ -150,7 +150,7 @@
   "secret": false,
   "kind": "play",
   "how": "Get gold in every shooting range challenge.",
-  "id": null
+  "id": 16
  },
  {
   "slug": "top-fun",
@@ -159,7 +159,7 @@
   "secret": false,
   "kind": "play",
   "how": "Win a drone race at every location.",
-  "id": null
+  "id": 17
  },
  {
   "slug": "earn-cash-not-kudos",
@@ -168,7 +168,7 @@
   "secret": false,
   "kind": "play",
   "how": "Win 20 different races.",
-  "id": null
+  "id": 18
  },
  {
   "slug": "baited-my-tackle",
@@ -177,7 +177,7 @@
   "secret": false,
   "kind": "play",
   "how": "Beat Cal in a fishing challenge.",
-  "id": null
+  "id": 19
  },
  {
   "slug": "stick-fiddler",
@@ -186,7 +186,7 @@
   "secret": false,
   "kind": "play",
   "how": "Finish an arcade game.",
-  "id": null
+  "id": 20
  },
  {
   "slug": "road-to-rehabilitation",
@@ -195,7 +195,7 @@
   "secret": true,
   "kind": "people",
   "how": "Finish Andy's last mission.",
-  "id": null
+  "id": 21
  },
  {
   "slug": "this-was-no-boat-accident",
@@ -204,7 +204,7 @@
   "secret": true,
   "kind": "people",
   "how": "Finish Kenton's last mission.",
-  "id": null
+  "id": 22
  },
  {
   "slug": "the-lone-rider",
@@ -213,7 +213,7 @@
   "secret": true,
   "kind": "people",
   "how": "Finish Billy's last mission.",
-  "id": null
+  "id": 23
  },
  {
   "slug": "strangers-freaks",
@@ -222,7 +222,7 @@
   "secret": false,
   "kind": "people",
   "how": "Finish 8 strangers' mission strands.",
-  "id": null
+  "id": 24
  },
  {
   "slug": "supply-demand",
@@ -231,7 +231,7 @@
   "secret": true,
   "kind": "people",
   "how": "Finish Randy's last mission.",
-  "id": null
+  "id": 25
  },
  {
   "slug": "spin-on-this",
@@ -240,7 +240,7 @@
   "secret": true,
   "kind": "people",
   "how": "Finish Tyrone's last mission.",
-  "id": null
+  "id": 26
  },
  {
   "slug": "positive-mental-attitude",
@@ -249,7 +249,7 @@
   "secret": false,
   "kind": "explore",
   "how": "Meditate at every spot in Leonida.",
-  "id": null
+  "id": 27
  },
  {
   "slug": "fair-game",
@@ -258,7 +258,7 @@
   "secret": true,
   "kind": "people",
   "how": "Hunt a unique animal for Bret.",
-  "id": null
+  "id": 28
  },
  {
   "slug": "dont-touch-my-deck",
@@ -267,7 +267,7 @@
   "secret": false,
   "kind": "explore",
   "how": "Complete 3 sets of collectible cards.",
-  "id": null
+  "id": 29
  },
  {
   "slug": "you-wainker",
@@ -276,7 +276,7 @@
   "secret": false,
   "kind": "explore",
   "how": "WAiNK at 100 locations.",
-  "id": null
+  "id": 30
  },
  {
   "slug": "one-last-thing",
@@ -285,7 +285,7 @@
   "secret": false,
   "kind": "play",
   "how": "Complete 50 challenges.",
-  "id": null
+  "id": 31
  },
  {
   "slug": "hot-together",
@@ -294,7 +294,7 @@
   "secret": false,
   "kind": "crime",
   "how": "With your partner, escape a 4-star wanted level.",
-  "id": null
+  "id": 32
  },
  {
   "slug": "retail-therapy",
@@ -303,7 +303,7 @@
   "secret": false,
   "kind": "crime",
   "how": "With your partner, rob 3 shops in a row without losing your wanted level.",
-  "id": null
+  "id": 33
  },
  {
   "slug": "whip-it-good",
@@ -312,7 +312,7 @@
   "secret": false,
   "kind": "explore",
   "how": "Discover 100 vehicles.",
-  "id": null
+  "id": 34
  },
  {
   "slug": "gunslinger",
@@ -321,7 +321,7 @@
   "secret": false,
   "kind": "crime",
   "how": "Take down 5 enemies in one use of Combat Focus.",
-  "id": null
+  "id": 35
  },
  {
   "slug": "catch-me-if-you-can",
@@ -330,7 +330,7 @@
   "secret": true,
   "kind": "crime",
   "how": "Take a passenger jet from the gate at VCIA.",
-  "id": null
+  "id": 36
  },
  {
   "slug": "challenging-tank",
@@ -339,7 +339,7 @@
   "secret": true,
   "kind": "crime",
   "how": "Get into a military tank.",
-  "id": null
+  "id": 37
  },
  {
   "slug": "sneakthief",
@@ -348,7 +348,7 @@
   "secret": false,
   "kind": "crime",
   "how": "Rob a jewelry store without being detected.",
-  "id": null
+  "id": 38
  },
  {
   "slug": "maximum-withdrawal",
@@ -357,7 +357,7 @@
   "secret": false,
   "kind": "crime",
   "how": "Rob 5 bank vaults and get away.",
-  "id": null
+  "id": 39
  },
  {
   "slug": "a-classic-blitz-play",
@@ -366,7 +366,7 @@
   "secret": false,
   "kind": "crime",
   "how": "Rob an armored truck and get away.",
-  "id": null
+  "id": 40
  },
  {
   "slug": "the-goodtime-state",
@@ -375,7 +375,7 @@
   "secret": false,
   "kind": "explore",
   "how": "Explore all of Leonida.",
-  "id": null
+  "id": 41
  },
  {
   "slug": "pest-control",
@@ -384,7 +384,7 @@
   "secret": false,
   "kind": "crime",
   "how": "Rob an illegal operation of every gang.",
-  "id": null
+  "id": 42
  },
  {
   "slug": "in-the-beginning",
@@ -393,7 +393,7 @@
   "secret": true,
   "kind": "explore",
   "how": "Have a cocktail with a view on Ocean Beach.",
-  "id": null
+  "id": 43
  },
  {
   "slug": "capital-offense",
@@ -402,7 +402,7 @@
   "secret": true,
   "kind": "crime",
   "how": "Smash a vehicle out of a showroom.",
-  "id": null
+  "id": 44
  },
  {
   "slug": "lets-go-bowling",
@@ -411,7 +411,7 @@
   "secret": true,
   "kind": "crime",
   "how": "Do the job at the Kolt & Associates bowling alley.",
-  "id": null
+  "id": 45
  },
  {
   "slug": "personal-best",
@@ -420,7 +420,7 @@
   "secret": true,
   "kind": "play",
   "how": "Train with your partner until both have full Strength.",
-  "id": null
+  "id": 46
  },
  {
   "slug": "actions-speak-louder",
@@ -429,7 +429,7 @@
   "secret": true,
   "kind": "play",
   "how": "Make 500 choices that shape your Criminal Profile.",
-  "id": null
+  "id": 47
  },
  {
   "slug": "bad-luck-i-guess",
@@ -438,7 +438,7 @@
   "secret": true,
   "kind": "play",
   "how": "Get a second chance at something. How exactly isn't known yet.",
-  "id": null
+  "id": 48
  },
  {
   "slug": "the-truth-is-out-there",
@@ -447,7 +447,7 @@
   "secret": true,
   "kind": "explore",
   "how": "Get abducted by a UFO.",
-  "id": null
+  "id": 49
  },
  {
   "slug": "ten-pin",
@@ -456,7 +456,7 @@
   "secret": true,
   "kind": "crime",
   "how": "Knock enemies over with a melee hit from a moving vehicle.",
-  "id": null
+  "id": 50
  },
  {
   "slug": "dime-on-the-dollar",
@@ -465,7 +465,7 @@
   "secret": false,
   "kind": "money",
   "how": "Earn $250,000 by laundering marked bills through contacts.",
-  "id": null
+  "id": 51
  },
  {
   "slug": "treat-yo-self",
@@ -474,7 +474,7 @@
   "secret": false,
   "kind": "money",
   "how": "Spend $100,000 across all shops.",
-  "id": null
+  "id": 52
  },
  {
   "slug": "little-boxes",
@@ -483,7 +483,7 @@
   "secret": false,
   "kind": "money",
   "how": "Buy every garage.",
-  "id": null
+  "id": 53
  },
  {
   "slug": "on-the-spot",
@@ -492,6 +492,6 @@
   "secret": false,
   "kind": "money",
   "how": "Register 10 vehicles in the Scooter Bros app.",
-  "id": null
+  "id": 54
  }
 ]
