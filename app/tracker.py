@@ -9,6 +9,7 @@ only ever read.
 Everything belongs to a profile: a name and a picture on this computer, nothing more. Unlocks go to the
 profile in use; while there is none they wait in their file. In ~/.local/share/gta-achievements:
     profiles/ID.json     one profile and what it has unlocked
+    profiles/ID-*.png    its photo, if it has one
     now.json             which profile is in use, and how far the files have been read
 
     tracker.py serve     for the app
@@ -26,6 +27,7 @@ READ_MAX = 1 << 20          # bytes taken from a file at once
 LINE_MAX = 256 << 10
 MAX_ID = 999                # no game has more
 NAME_MAX = 24
+PICTURE_MAX = 4 << 20
 ICONS = ["gold", "gem", "crime", "explore", "play", "money", "story", "people"]
 COLOURS = ["theme", "#c2415d", "#c8692b", "#a88a1e", "#2f8f5b", "#2a7fb8", "#7a5cc7"]
 FIRST_SYNC_QUIET = 20       # the first time, the game reports everything earned so far over some
@@ -128,7 +130,7 @@ def clean_name(name):
 
 
 class Tracker:
-    EMPTY = {"name": "", "icon": ICONS[0], "colour": COLOURS[0], "made": 0, "unlocked": {}, "progress": {},
+    EMPTY = {"name": "", "icon": ICONS[0], "colour": COLOURS[0], "picture": "", "made": 0, "unlocked": {}, "progress": {},
              "ids": {}, "unknown": {}, "revealed": [], "synced": False}
 
     def __init__(self, achievements, sources, data=DATA, clock=time.time):
@@ -250,6 +252,31 @@ class Tracker:
         self.save()
         return True
 
+    def picture(self, id):
+        """The path of a profile's photo, or ""."""
+        name = self.profiles[id]["picture"]
+        file = self.dir / "profiles" / name
+        return str(file) if re.fullmatch(id + r"-[0-9a-f]{6}\.png", name) and file.is_file() else ""
+
+    def set_picture(self, id, what):
+        """what: "new" = the draft.png the app has just made, "none" = take it off, else leave it."""
+        if what not in ("new", "none"):
+            return
+        old, name = self.picture(id), ""
+        if what == "new":
+            draft = self.dir / "profiles" / "draft.png"
+            try:
+                with open(draft, "rb") as f:
+                    if f.read(8) != b"\x89PNG\r\n\x1a\n" or os.fstat(f.fileno()).st_size > PICTURE_MAX:
+                        return
+                name = f"{id}-{secrets.token_hex(3)}.png"       # a new name each time: the app keeps pictures by name
+                draft.replace(draft.with_name(name))
+            except OSError:
+                return
+        self.profiles[id]["picture"] = name
+        if old:
+            pathlib.Path(old).unlink(missing_ok=True)
+
     def profile_command(self, what, cmd):
         id, name = cmd.get("id"), clean_name(cmd.get("name"))
         look = {"icon": cmd.get("icon"), "colour": cmd.get("colour")}
@@ -258,13 +285,16 @@ class Tracker:
             id = secrets.token_hex(4)
             self.profiles[id] = {**json.loads(json.dumps(self.EMPTY)), "name": name, **look,
                                  "made": max([int(self.clock())] + [p["made"] + 1 for p in self.profiles.values()])}
+            self.set_picture(id, cmd.get("picture"))
         elif not isinstance(id, str) or id not in self.profiles:
             return False
         elif what == "profile-edit" and fine:
             self.profiles[id].update(name=name, **look)
+            self.set_picture(id, cmd.get("picture"))
             save(self.dir / "profiles" / (id + ".json"), self.profiles[id])
             return True
         elif what == "profile-delete":
+            self.set_picture(id, "none")
             del self.profiles[id]
             (self.dir / "profiles" / (id + ".json")).unlink(missing_ok=True)
             id = self.now["active"] if self.now["active"] in self.profiles else next(iter(self.profiles), "")
@@ -278,7 +308,8 @@ class Tracker:
     def summary(self, id):
         p = self.profiles[id]
         got = [self.by_slug[x]["score"] for x in p["unlocked"] if x in self.by_slug]
-        return {"id": id, "name": p["name"], "icon": p["icon"], "colour": p["colour"], "count": len(got), "score": sum(got)}
+        return {"id": id, "name": p["name"], "icon": p["icon"], "colour": p["colour"], "picture": self.picture(id),
+                "count": len(got), "score": sum(got)}
 
     def view(self, news=(), imported=0):
         """What the app shows."""
@@ -294,7 +325,7 @@ class Tracker:
                 "count": sum(r["unlocked"] for r in rows), "sources": [src.path for src in self.sources],
                 "profile": self.summary(self.now["active"]) if self.state else None,
                 "profiles": [self.summary(id) for id in sorted(self.profiles, key=lambda i: self.profiles[i]["made"])],
-                "icons": ICONS, "colours": COLOURS, "news": list(news), "imported": imported}
+                "folder": str(self.dir / "profiles"), "icons": ICONS, "colours": COLOURS, "news": list(news), "imported": imported}
 
 
 def config():
@@ -328,6 +359,7 @@ def serve(tracker):
     def show(*a):
         print(json.dumps(tracker.view(*a), ensure_ascii=False), flush=True)
 
+    (tracker.dir / "profiles").mkdir(parents=True, exist_ok=True, mode=0o700)       # the app puts draft.png there
     show()
     buffer = b""
     while True:

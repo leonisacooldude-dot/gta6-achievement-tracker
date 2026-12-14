@@ -1,6 +1,8 @@
 // Profiles, over the window. `mode`: "" closed, "list" (switch), "new", "edit", "delete".
 // Without any profile it shows "new" by itself and can't be closed.
 import QtQuick
+import QtQuick.Dialogs
+import QtCore
 
 Rectangle {
     id: sheet
@@ -8,10 +10,14 @@ Rectangle {
     property string id_: ""          // the profile being edited or deleted
     property string icon: "gold"
     property string colour: "theme"
+    property string picture: ""      // the photo it has already
+    property url photo               // one just chosen, still being fitted
+    readonly property bool fitting: photo.toString() !== ""
+    property string trouble: ""
     readonly property bool first: Tracker.ready && Tracker.profiles.length === 0
     readonly property string shown: first ? "new" : mode
     readonly property var of: Tracker.profiles.find(p => p.id === id_) ?? null
-    readonly property bool fine: name.text.trim() !== ""
+    readonly property bool fine: name.text.trim() !== "" && (!fitting || crop.ready)
 
     visible: shown !== ""
     color: first ? Theme.base : "#b0000000"
@@ -21,14 +27,35 @@ Rectangle {
         name.text = p?.name ?? "";
         icon = p?.icon ?? "gold";
         colour = p?.colour ?? "theme";
+        picture = p?.picture ?? "";
+        photo = "";
+        trouble = "";
         name.forceActiveFocus();
     }
     function edit(id) { id_ = id; mode = "edit"; }
     function close() { mode = ""; }
     function done() {
         if (!fine) return;
-        Tracker.send({ cmd: shown === "edit" ? "profile-edit" : "profile-new", id: id_, name: name.text, icon: icon, colour: colour });
-        mode = "";
+        const cmd = { cmd: shown === "edit" ? "profile-edit" : "profile-new", id: id_, name: name.text, icon: icon, colour: colour,
+                      picture: fitting ? "new" : picture ? "keep" : "none" };
+        if (!fitting) { Tracker.send(cmd); mode = ""; return; }
+        crop.save(Tracker.folder + "/draft.png", saved => {
+            if (saved) { Tracker.send(cmd); mode = ""; }
+            else trouble = "That picture couldn't be saved.";
+        });
+    }
+    function unreadable() {
+        if (!crop.failed) return;
+        photo = "";
+        trouble = "That file isn't a picture this computer can read.";
+    }
+    function choose(url) { trouble = ""; photo = url; }
+    FileDialog {
+        id: files
+        title: "Choose a picture"
+        currentFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
+        nameFilters: ["Pictures (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.avif *.heic *.jxl)", "All files (*)"]
+        onAccepted: sheet.choose(selectedFile)
     }
     MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: sheet.close(); onWheel: {} }
 
@@ -39,6 +66,12 @@ Rectangle {
         radius: 14
         color: Theme.panel
         MouseArea { anchors.fill: parent }
+        DropArea {   // or a picture dragged in from the file manager
+            anchors.fill: parent
+            enabled: sheet.shown === "new" || sheet.shown === "edit"
+            keys: ["text/uri-list"]
+            onDropped: drop => { if (drop.hasUrls && drop.urls[0].toString().startsWith("file:")) sheet.choose(drop.urls[0]); }
+        }
 
         Column {
             id: body
@@ -94,10 +127,10 @@ Rectangle {
                 spacing: 18
                 Row {
                     spacing: 18
-                    Avatar { profile: ({ icon: sheet.icon, colour: sheet.colour }); size: 68 }
+                    Avatar { visible: !sheet.fitting; profile: ({ icon: sheet.icon, colour: sheet.colour, picture: sheet.picture }); size: 68 }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: body.width - 86
+                        width: body.width - (sheet.fitting ? 0 : 86)
                         spacing: 5
                         Text { text: sheet.shown === "edit" ? "Edit profile" : sheet.first ? "Make your profile" : "New profile"; color: Theme.text; font { pixelSize: 22; weight: Font.DemiBold } }
                         Text {
@@ -126,7 +159,26 @@ Rectangle {
                         Text { visible: name.text === ""; text: "Any name you like"; color: Theme.dim; font: name.font }
                     }
                 }
+                Column {     // fitting a photo
+                    visible: sheet.fitting
+                    width: parent.width
+                    spacing: 10
+                    PhotoCrop {
+                        id: crop
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        source: sheet.photo
+                        onFailedChanged: if (failed) Qt.callLater(sheet.unreadable)
+                    }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Drag to move it, scroll to zoom"; color: Theme.dim; font.pixelSize: Theme.small }
+                }
+                Row {
+                    spacing: 10
+                    Button { icon: "camera"; text: sheet.fitting || sheet.picture ? "Another photo" : "Upload a photo"; onClicked: files.open() }
+                    Button { visible: sheet.fitting || sheet.picture !== ""; text: "Use an icon"; onClicked: { sheet.photo = ""; sheet.picture = ""; } }
+                }
+                Text { visible: sheet.trouble !== ""; width: parent.width; text: sheet.trouble; color: Theme.text; wrapMode: Text.WordWrap; font.pixelSize: 13 }
                 Flow {
+                    visible: !sheet.fitting && sheet.picture === ""
                     width: parent.width
                     spacing: 8
                     Repeater {
@@ -148,6 +200,7 @@ Rectangle {
                     }
                 }
                 Row {
+                    visible: !sheet.fitting && sheet.picture === ""
                     spacing: 12
                     Repeater {
                         model: Tracker.colours

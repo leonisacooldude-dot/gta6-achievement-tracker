@@ -12,7 +12,7 @@ panel that slides in over the game, and a window with all 55, worth 1,000 stars.
 ![Popup](shots/popup.png)
 
 - The 28 secret achievements stay hidden until you unlock them or click one to reveal it.
-- Everyone gets their own profile: a name and a picture, kept on your computer. No email, no password,
+- Everyone gets their own profile: a name and a photo or icon, kept on your computer. No email, no password,
   no account anywhere.
 - Can take a screenshot when something unlocks, with Spectacle, grim, Flameshot or GNOME Screenshot,
   whichever you have. Off until you turn it on in the settings.
@@ -43,7 +43,8 @@ cd gta6-achievement-tracker
 | `./gta-achievements list` | print the list |
 
 The first time, you make a profile. Click your name at the bottom left to add another, switch, edit or
-delete one. Unlocks go to the profile in use. Profiles keep people's lists apart; they don't lock anything,
+delete one. A photo you upload is cropped and saved as a small copy without its location or camera details.
+Unlocks go to the profile in use. Profiles keep people's lists apart; they don't lock anything,
 so anyone who uses your computer account can open them.
 
 To tick one off, pick it in the window and click "I have this".

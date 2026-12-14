@@ -153,6 +153,23 @@ class Tests(unittest.TestCase):
         self.assertTrue(tr.command({"cmd": "profile-edit", "id": id, **good})); self.assertEqual(self.new().state["name"], "A")
 
 
+    def test_photos(self):
+        tr = self.new(); id = tr.now["active"]; box = self.dir / "data/profiles"; draft = box / "draft.png"
+        edit = {"cmd": "profile-edit", "id": id, "name": "A", "icon": "gem", "colour": "theme"}
+        pngs = lambda: sorted(p.name for p in box.glob("*.png"))
+        tr.command({**edit, "picture": "new"}); self.assertEqual(tr.view()["profile"]["picture"], "")     # no draft
+        draft.write_bytes(b"GIF89a"); tr.command({**edit, "picture": "new"}); self.assertEqual(tr.view()["profile"]["picture"], "")
+        png = b"\x89PNG\r\n\x1a\n"
+        draft.write_bytes(png); tr.command({**edit, "picture": "new"}); one = tr.view()["profile"]["picture"]
+        self.assertTrue(pathlib.Path(one).is_file()); self.assertEqual(len(pngs()), 1)
+        draft.write_bytes(png + b"2"); tr.command({**edit, "picture": "new"}); two = self.new().view()["profile"]["picture"]
+        self.assertNotEqual(one, two); self.assertEqual(len(pngs()), 1)                                  # the old one is gone
+        tr.command({**edit, "picture": "keep"}); self.assertEqual(tr.view()["profile"]["picture"], two)
+        tr.state["picture"] = "../../secret.png"; self.assertEqual(tr.view()["profile"]["picture"], "")
+        tr.state["picture"] = pathlib.Path(two).name; tr.command({**edit, "picture": "none"}); self.assertEqual(pngs(), [])
+        draft.write_bytes(png); tr.command({**edit, "cmd": "profile-new", "picture": "new"}); self.assertEqual(len(pngs()), 1)
+        tr.command({"cmd": "profile-delete", "id": tr.now["active"]}); self.assertEqual(pngs(), [])
+
     def test_settings_and_shots(self):
         old, t.CONFIG = t.CONFIG, self.dir / "c/config.json"; self.addCleanup(setattr, t, "CONFIG", old)
         tr = self.new(); tr.command({"cmd": "setting", "key": "sound", "value": False})

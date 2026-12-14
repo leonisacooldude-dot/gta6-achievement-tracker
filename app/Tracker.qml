@@ -12,10 +12,11 @@ Singleton {
     property int total: 1000
     property int count: 0
     property bool ready: false
-    property var profile: null       // the one in use: {id, name, icon, colour, count, score}
+    property var profile: null       // the one in use: {id, name, icon, colour, picture, count, score}
     property var profiles: []
     property var icons: []           // what a profile can look like
     property var colours: []
+    property string folder: ""       // where they are kept
     property bool gameRunning: false // the app stays open while this is set (ipc: game on/off)
     signal unlocked(var entry)       // {slug, name, score} for the popup
     signal imported(int count)
@@ -41,7 +42,7 @@ Singleton {
         let s;
         try { s = JSON.parse(line); } catch (e) { console.warn("tracker:", e.message); return; }
         list = s.list; unknown = s.unknown; score = s.score; total = s.total; count = s.count;
-        profile = s.profile; profiles = s.profiles; icons = s.icons; colours = s.colours;
+        profile = s.profile; profiles = s.profiles; icons = s.icons; colours = s.colours; folder = s.folder;
         ready = true;
         // A pile at once (played for a while without the app open) is one popup, not twenty.
         if (s.imported > 0) imported(s.imported);
