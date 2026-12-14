@@ -1,5 +1,5 @@
 // The panel that slides in from the left, over the game. Esc or a click beside it closes it;
-// up and down move, Enter reveals a secret one.
+// up and down move, Enter reveals a secret one. On a controller: A and B.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -9,6 +9,24 @@ PanelWindow {
     signal gone()
     signal openWindow()
     property bool leaving: false
+    property bool padUsed: false     // show what its buttons do
+    function pad(word) {
+        if (word === "up") step(-1);
+        else if (word === "down") step(1);
+        else if (word === "act") list.currentItem?.act?.();
+        else if (word === "back") close();
+    }
+    function step(by) {              // past the headings, round at the ends
+        const n = list.rows.length;
+        for (let i = list.currentIndex, k = 0; k < n; k++) {
+            i = i < 0 && by < 0 ? n - 1 : (i + by + n) % n;
+            if (typeof list.rows[i] !== "string") {
+                list.currentIndex = i;
+                if (i === 1) list.positionViewAtBeginning();
+                return;
+            }
+        }
+    }
     function close() { if (!leaving) { leaving = true; slideOut.start(); } }
 
     screen: Prefs.screen ?? Quickshell.screens[0] ?? null
@@ -30,8 +48,8 @@ PanelWindow {
         color: Theme.panel
         focus: true
         Keys.onEscapePressed: win.close()
-        Keys.onUpPressed: list.decrementCurrentIndex()
-        Keys.onDownPressed: list.incrementCurrentIndex()
+        Keys.onUpPressed: win.step(-1)
+        Keys.onDownPressed: win.step(1)
         Keys.onReturnPressed: list.currentItem?.act?.()
         MouseArea { anchors.fill: parent }
 
@@ -97,7 +115,7 @@ PanelWindow {
                     id: entry
                     active: row.a !== null
                     width: parent.width
-                    sourceComponent: Entry { a: row.a; secret: "Click to reveal it"; current: row.ListView.isCurrentItem; onClicked: { list.currentIndex = row.index; row.act(); } }
+                    sourceComponent: Entry { a: row.a; secret: win.padUsed ? "Press A to reveal it" : "Click to reveal it"; current: row.ListView.isCurrentItem; onClicked: { list.currentIndex = row.index; row.act(); } }
                 }
             }
         }
@@ -110,6 +128,7 @@ PanelWindow {
                 text: Tracker.profile === null ? "Make your profile" : Tracker.unknown.length ? "All achievements (" + Tracker.unknown.length + " to name)" : "All achievements"
                 onClicked: { win.close(); win.openWindow(); }
             }
+            Text { visible: win.padUsed; anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; text: "B to close"; color: Theme.dim; font.pixelSize: Theme.normal }
         }
     }
 

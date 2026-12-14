@@ -2,7 +2,8 @@
 pragma Singleton
 // ~/.config/gta-achievements/config.json (optional, read again when it changes):
 //   { "sources": ["~/path/to/unlocks.jsonl"], "screen": "DP-1", "sound": true, "volume": 0.6,
-//     "screenshots": true, "screenshotTool": "grim", "screenshotFolder": "~/Pictures/GTA VI" }
+//     "screenshots": true, "screenshotTool": "grim", "screenshotFolder": "~/Pictures/GTA VI",
+//     "padButton": true }
 // "sources" is read by tracker.py when the app starts.
 import QtQuick
 import Quickshell
@@ -12,6 +13,7 @@ Singleton {
     id: root
     property var values: ({})
     readonly property bool sound: values.sound ?? true
+    readonly property bool padButton: values.padButton ?? true
     readonly property bool screenshots: values.screenshots ?? false
     readonly property string screenshotTool: values.screenshotTool ?? "auto"
     readonly property string folder: String(values.screenshotFolder ?? pictures + "/GTA VI achievements").replace(/^~(?=\/)/, Quickshell.env("HOME"))

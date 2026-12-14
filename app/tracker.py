@@ -352,7 +352,7 @@ def config():
 
 def set_config(key, value):
     """Changes one setting and leaves the rest of the file as it is."""
-    if not (key in ("sound", "screenshots") and isinstance(value, bool)
+    if not (key in ("sound", "screenshots", "padButton") and isinstance(value, bool)
             or key == "screenshotTool" and isinstance(value, str) and re.fullmatch(r"[a-z-]{1,40}", value)):
         return False
     try:

@@ -24,6 +24,13 @@ Rectangle {
             Switch { width: parent.width; title: "Sound"; note: "A short chime with the popup."; on: Prefs.sound; onToggled: Prefs.set("sound", !Prefs.sound) }
             Switch {
                 width: parent.width
+                title: "Xbox button opens the panel"
+                note: "The home button of any controller. While the panel is open, the game doesn't get the controller."
+                on: Prefs.padButton
+                onToggled: Prefs.set("padButton", !Prefs.padButton)
+            }
+            Switch {
+                width: parent.width
                 title: "Screenshot when something unlocks"
                 note: Camera.tools.length ? "Saved in " + Camera.folder : "Needs Spectacle, grim, Flameshot or GNOME Screenshot. None is installed."
                 on: Prefs.screenshots && Camera.tools.length > 0

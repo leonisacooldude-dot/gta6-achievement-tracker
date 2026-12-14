@@ -47,6 +47,10 @@ cd gta6-achievement-tracker
 | `./gta-achievements finale` | show the popup for having them all |
 | `./gta-achievements list` | print the list |
 
+On a controller, the Xbox button (or PS, or home) opens and closes the panel while the app is running:
+up and down move, A reveals a secret one, B closes. Until it closes, the game doesn't get the controller. It
+can be turned off in the settings. Steam uses the same button for its own overlay; if both open, turn one off.
+
 The first time, you make a profile. Click your name at the bottom left to add another, switch, edit or
 delete one. A photo you upload is cropped and saved as a small copy without its location or camera details.
 Unlocks go to the profile in use. Profiles keep people's lists apart; they don't lock anything,
@@ -98,7 +102,7 @@ and their unlocks are in `~/.local/share/gta-achievements`; delete that folder t
 
 ## Good to know
 
-- Tests: `python3 tests/test_tracker.py`
+- Tests: `python3 tests/test_tracker.py` and `python3 tests/test_pad.py`
 - The icons and the sound were made for this project. Nothing here comes from the game or from Xbox.
 - A fan project, not connected to Rockstar Games, Take-Two or Microsoft. The names belong to their owners.
 
