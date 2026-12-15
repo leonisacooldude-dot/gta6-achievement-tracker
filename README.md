@@ -51,6 +51,9 @@ On a controller, the Xbox button (or PS, or home) opens and closes the panel whi
 up and down move, A reveals a secret one, B closes. Until it closes, the game doesn't get the controller. It
 can be turned off in the settings. Steam uses the same button for its own overlay; if both open, turn one off.
 
+The panel's top right shows your playtime: this session, and in all for the profile in use. It counts
+from `start` to `stop`, so it only knows about the game when the app is started with it.
+
 The first time, you make a profile. Click your name at the bottom left to add another, switch, edit or
 delete one. A photo you upload is cropped and saved as a small copy without its location or camera details.
 Unlocks go to the profile in use. Profiles keep people's lists apart; they don't lock anything,

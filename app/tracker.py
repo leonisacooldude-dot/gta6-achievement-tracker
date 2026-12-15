@@ -32,6 +32,8 @@ ICONS = ["gold", "gem", "crime", "explore", "play", "money", "story", "people"]
 COLOURS = ["theme", "#c2415d", "#c8692b", "#a88a1e", "#2f8f5b", "#2a7fb8", "#7a5cc7"]
 FIRST_SYNC_QUIET = 20       # the first time, the game reports everything earned so far over some
                             # seconds: wait for this much silence and announce it as one
+PLAY_STEP_MAX = 5           # longer between two looks (the computer slept): not counted as playing
+PLAY_SAVE = 60              # seconds of playtime that a crash may lose
 
 
 def parse(line):
@@ -131,7 +133,7 @@ def clean_name(name):
 
 class Tracker:
     EMPTY = {"name": "", "icon": ICONS[0], "colour": COLOURS[0], "picture": "", "made": 0, "unlocked": {}, "progress": {},
-             "ids": {}, "unknown": {}, "revealed": [], "synced": False}
+             "ids": {}, "unknown": {}, "revealed": [], "synced": False, "played": 0}
 
     def __init__(self, achievements, sources, data=DATA, clock=time.time):
         self.list = achievements
@@ -147,6 +149,8 @@ class Tracker:
         if self.now["active"] not in self.profiles:
             self.now["active"] = next(iter(self.profiles), "")
         self.first, self.last_first = [], 0.0           # unlocks of the first sync, time of the latest
+        self.playing, self.session = False, 0.0         # a game is running (the app says), for how long
+        self.tick, self.carry, self.unsaved = None, 0.0, 0
 
     @property
     def state(self):
@@ -155,6 +159,7 @@ class Tracker:
 
     def save(self):
         # The unlocks before the place in the file: after a crash in between, lines are only read again.
+        self.unsaved = 0
         if self.state:
             save(self.dir / "profiles" / (self.now["active"] + ".json"), self.state)
         save(self.dir / "now.json", self.now)
@@ -187,8 +192,30 @@ class Tracker:
         self.state["unlocked"][slug] = {"time": when, "by": "game"}
         return {"slug": slug, "id": key}
 
+    def count_play(self):
+        """Adds the time since the last look to this session and to the profile's playtime."""
+        now = self.clock()
+        step = min(max(now - self.tick, 0), PLAY_STEP_MAX) if self.playing and self.tick is not None else 0
+        self.tick, self.session = now, self.session + step
+        if self.state and step:
+            self.carry += step
+            whole, self.carry = int(self.carry), self.carry % 1
+            self.state["played"] += whole
+            self.unsaved += whole
+            if self.unsaved >= PLAY_SAVE:
+                self.save()
+
+    def set_playing(self, on):
+        if on and not self.playing:
+            self.session, self.tick = 0.0, self.clock()
+        elif not on and self.playing:
+            self.count_play()
+            self.save()
+        self.playing = on
+
     def poll(self):
         """Reads what's new. Returns (changed, [unlocks to announce], how many were imported)."""
+        self.count_play()                               # playtime alone isn't a change to show: the app counts on
         if not self.state:
             return False, [], 0
         before = json.dumps([self.state, self.now], sort_keys=True)
@@ -231,6 +258,9 @@ class Tracker:
         s, what, slug = self.state, cmd.get("cmd"), cmd.get("slug")
         if str(what).startswith("profile-"):
             return self.profile_command(what, cmd)
+        if what == "playing":                           # the game has started or closed
+            self.set_playing(cmd.get("on") is True)
+            return True
         if what == "setting":
             set_config(cmd.get("key"), cmd.get("value"))
             return False                                # the app sees the file change
@@ -315,7 +345,9 @@ class Tracker:
         elif what != "profile-use":
             return False
         if id != self.now["active"]:
-            self.now["active"], self.first = id, []
+            self.count_play()                           # the time so far was the last one's
+            self.save()
+            self.now["active"], self.first, self.carry = id, [], 0.0
         self.save()
         return True
 
@@ -339,6 +371,7 @@ class Tracker:
                 "count": sum(r["unlocked"] for r in rows), "sources": [src.path for src in self.sources],
                 "profile": self.summary(self.now["active"]) if self.state else None,
                 "profiles": [self.summary(id) for id in sorted(self.profiles, key=lambda i: self.profiles[i]["made"])],
+                "played": s["played"], "session": int(self.session) if self.playing else -1,
                 "folder": str(self.dir / "profiles"), "icons": ICONS, "colours": COLOURS, "news": list(news), "imported": imported}
 
 
@@ -381,7 +414,8 @@ def serve(tracker):
         if ready:
             data = os.read(0, 65536)
             if not data:
-                return                                  # the app has closed
+                tracker.set_playing(False)              # the app has closed: keep what was played
+                return
             buffer += data
             *lines, buffer = buffer.split(b"\n")
             for line in lines:

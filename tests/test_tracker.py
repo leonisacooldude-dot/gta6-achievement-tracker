@@ -32,6 +32,25 @@ class Tests(unittest.TestCase):
     def add(self, text):
         with open(self.file, "a") as f: f.write(text)
 
+    def test_playtime(self):
+        tr = self.new(); first = tr.now["active"]
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (0, -1))
+        self.now += 100; tr.poll(); self.assertEqual(tr.view()["played"], 0)         # no game yet
+        tr.command({"cmd": "playing", "on": True})
+        for _ in range(130): self.now += 0.5; tr.poll()
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (65, 65))
+        self.assertEqual(t.load(self.dir / "data/profiles" / (first + ".json"), {"played": 0})["played"], 60)   # saved each minute
+        self.now += 3600; tr.poll()                                                 # asleep: counts as a few seconds
+        self.assertEqual(tr.view()["played"], 70)
+        second = self.make(tr); self.now += 2; tr.poll()                            # the new one's time starts at 0
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (2, 72))
+        tr.command({"cmd": "playing", "on": False}); self.now += 50; tr.poll()
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (2, -1))
+        tr = self.new(); self.assertEqual(tr.profiles[first]["played"], 70)       # kept over a restart
+        self.assertEqual(tr.profiles[second]["played"], 2)
+        tr.command({"cmd": "playing", "on": True}); self.now += 3; tr.poll()
+        self.assertEqual(tr.view()["session"], 3)                                   # a new session from 0
+
     def test_unlock_once_over_retries_and_restarts(self):
         tr = self.new(); self.assertEqual(tr.poll(), (False, [], 0))
         self.add(game(14)); _, news, _ = tr.poll()

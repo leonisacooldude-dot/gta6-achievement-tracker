@@ -10,6 +10,8 @@ PanelWindow {
     signal openWindow()
     property bool leaving: false
     property bool padUsed: false     // show what its buttons do
+    property real now: Date.now()    // for the playtime, which goes on while the panel is open
+    Timer { running: Tracker.session >= 0; interval: 1000; repeat: true; onTriggered: win.now = Date.now() }
     function pad(word) {
         if (word === "up") step(-1);
         else if (word === "down") step(1);
@@ -69,7 +71,7 @@ PanelWindow {
                     spacing: 10
                     Avatar { visible: Tracker.profile !== null; profile: Tracker.profile; size: 28; anchors.verticalCenter: parent.verticalCenter }
                     Text {
-                        width: Math.min(implicitWidth, 220)
+                        width: Math.min(implicitWidth, panel.width - 176 - playtime.width - 20)
                         text: Tracker.profile?.name ?? "Achievements"
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
@@ -79,6 +81,33 @@ PanelWindow {
                 }
                 Text { text: Tracker.count + " of " + Tracker.list.length + " unlocked"; color: Theme.dim; font.pixelSize: Theme.normal }
                 Score { value: Tracker.score + " / " + Tracker.total; color: Theme.dim; size: Theme.normal }
+            }
+        }
+
+        // Top right: how long this game has been running, and in all (for the profile in use)
+        Column {
+            id: playtime
+            readonly property bool playing: Tracker.session >= 0
+            visible: playing || Tracker.profile !== null
+            anchors { top: parent.top; topMargin: 40; right: parent.right; rightMargin: 26 }
+            spacing: 3
+            Row {
+                anchors.right: parent.right
+                spacing: 7
+                Icon { name: "clock"; size: 17; color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    text: Tracker.span(playtime.playing ? Tracker.sessionAt(win.now) : Tracker.playedAt(win.now))
+                    color: Theme.text
+                    font { pixelSize: Theme.large; weight: Font.DemiBold }
+                }
+            }
+            Text { anchors.right: parent.right; text: playtime.playing ? "this session" : "played in all"; color: Theme.dim; font.pixelSize: Theme.small }
+            Text {
+                visible: playtime.playing && Tracker.profile !== null
+                anchors.right: parent.right
+                text: Tracker.span(Tracker.playedAt(win.now)) + " in all"
+                color: Theme.dim
+                font.pixelSize: Theme.small
             }
         }
 
