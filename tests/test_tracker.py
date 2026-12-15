@@ -39,17 +39,43 @@ class Tests(unittest.TestCase):
         tr.command({"cmd": "playing", "on": True})
         for _ in range(130): self.now += 0.5; tr.poll()
         self.assertEqual((tr.view()["played"], tr.view()["session"]), (65, 65))
-        self.assertEqual(t.load(self.dir / "data/profiles" / (first + ".json"), {"played": 0})["played"], 60)   # saved each minute
-        self.now += 3600; tr.poll()                                                 # asleep: counts as a few seconds
-        self.assertEqual(tr.view()["played"], 70)
+        saved = t.load(self.dir / "data/profiles" / (first + ".json"), {"sessions": []})["sessions"]
+        self.assertEqual(sum(e - b for b, e in saved), 60)                          # saved each minute
+        self.now += 3600; self.assertTrue(tr.poll()[0])                             # asleep: not counted, a new stretch
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (65, 0))
+        self.now += 2; tr.poll()
         second = self.make(tr); self.now += 2; tr.poll()                            # the new one's time starts at 0
-        self.assertEqual((tr.view()["played"], tr.view()["session"]), (2, 72))
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (2, 2))
         tr.command({"cmd": "playing", "on": False}); self.now += 50; tr.poll()
         self.assertEqual((tr.view()["played"], tr.view()["session"]), (2, -1))
-        tr = self.new(); self.assertEqual(tr.profiles[first]["played"], 70)       # kept over a restart
-        self.assertEqual(tr.profiles[second]["played"], 2)
+        tr = self.new(); self.assertEqual(sum(e - b for b, e in tr.profiles[first]["sessions"]), 67)   # kept over a restart
         tr.command({"cmd": "playing", "on": True}); self.now += 3; tr.poll()
         self.assertEqual(tr.view()["session"], 3)                                   # a new session from 0
+
+    def test_playtime_from_history(self):
+        import datetime
+        iso = lambda x: datetime.datetime.fromtimestamp(x, datetime.timezone.utc).isoformat()
+        tsv = self.dir / "s.tsv"
+        tsv.write_text(f"{iso(NOW - 9000)}\t{iso(NOW - 8000)}\t1000\t600\tlive\n"       # 600 s played of 1000 open
+                       f"{iso(NOW - 7000)}\t{iso(NOW - 6000)}\n"                         # 1000
+                       "rubbish\n\tx\n" f"{iso(NOW - 5000)}\t{iso(NOW - 6000)}\t9\t9\n"        # passed over
+                       f"{iso(NOW - 5000)}\t{iso(NOW + 9e6)}\n")                          # in the future: passed over
+        logs = self.dir / "logs"; logs.mkdir()
+        stamp = lambda x: datetime.datetime.fromtimestamp(x).strftime("%Y%m%d-%H%M%S")
+        for b, e in [(NOW - 6500, NOW - 5500), (NOW - 3000, NOW - 2000), (NOW - 200, NOW)]:       # one over the tsv's, one still written
+            f = logs / f"play-{stamp(b)}.log"; f.write_text("x"); os.utime(f, (e, e))
+        (logs / "play-nodate.log").write_text("x")
+        hist = [{"tsv": str(tsv)}, {"logs": str(logs / "play-*.log")}, {"logs": str(self.dir / "none/*")}, "bad"]
+        tr = t.Tracker(self.list, [self.file], self.dir / "data", lambda: self.now, history=hist); self.make(tr)
+        self.assertTrue(tr.poll()[0])
+        self.assertEqual(tr.view()["played"], 600 + 1500 + 1000 + 200)
+        self.assertFalse(tr.poll()[0])                                              # once only
+        tr.command({"cmd": "playing", "on": True}); self.now += 4; tr.poll()        # the game's log began 200 s ago
+        self.assertEqual((tr.view()["played"], tr.view()["session"]), (3300 + 4, 204))
+        other = self.make(tr, "Other"); tr.poll()                                   # not given to a later profile
+        self.assertEqual(tr.view()["played"], 0)
+        tr = t.Tracker(self.list, [self.file], self.dir / "data", lambda: self.now, history=hist); tr.poll()
+        self.assertEqual(tr.view()["played"], 0)
 
     def test_unlock_once_over_retries_and_restarts(self):
         tr = self.new(); self.assertEqual(tr.poll(), (False, [], 0))

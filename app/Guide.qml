@@ -84,7 +84,7 @@ PanelWindow {
             }
         }
 
-        // Top right: how long this game has been running, and in all (for the profile in use)
+        // Top right: how long this game has been running, and all time (for the profile in use)
         Column {
             id: playtime
             readonly property bool playing: Tracker.session >= 0
@@ -101,11 +101,11 @@ PanelWindow {
                     font { pixelSize: Theme.large; weight: Font.DemiBold }
                 }
             }
-            Text { anchors.right: parent.right; text: playtime.playing ? "this session" : "played in all"; color: Theme.dim; font.pixelSize: Theme.small }
+            Text { anchors.right: parent.right; text: playtime.playing ? "this session" : "all time"; color: Theme.dim; font.pixelSize: Theme.small }
             Text {
                 visible: playtime.playing && Tracker.profile !== null
                 anchors.right: parent.right
-                text: Tracker.span(Tracker.playedAt(win.now)) + " in all"
+                text: Tracker.span(Tracker.playedAt(win.now)) + " all time"
                 color: Theme.dim
                 font.pixelSize: Theme.small
             }

@@ -51,8 +51,9 @@ On a controller, the Xbox button (or PS, or home) opens and closes the panel whi
 up and down move, A reveals a secret one, B closes. Until it closes, the game doesn't get the controller. It
 can be turned off in the settings. Steam uses the same button for its own overlay; if both open, turn one off.
 
-The panel's top right shows your playtime: this session, and in all for the profile in use. It counts
-from `start` to `stop`, so it only knows about the game when the app is started with it.
+The panel's top right shows your playtime: this session, and all time for the profile in use. It counts
+from `start` to `stop`, so it only knows about the game when the app is started with it. Time from before
+can be read once from records other programs kept: see `history` under Settings.
 
 The first time, you make a profile. Click your name at the bottom left to add another, switch, edit or
 delete one. A photo you upload is cropped and saved as a small copy without its location or camera details.
@@ -96,9 +97,15 @@ Sound and screenshots have switches in the window (the button beside your name).
   "volume": 0.6,
   "screenshots": true,
   "screenshotTool": "grim",
-  "screenshotFolder": "~/Pictures/GTA VI achievements"
+  "screenshotFolder": "~/Pictures/GTA VI achievements",
+  "history": [{ "tsv": "~/somewhere/sessions.tsv" }, { "logs": "~/somewhere/logs/play-*.log" }]
 }
 ```
+
+`history` is playtime from before, read once per entry into the profile in use; time counted twice
+is counted once. `tsv`: one line a session, `start<TAB>end`, times in ISO 8601, optionally followed by
+`<TAB>seconds open<TAB>seconds played` (then only the played seconds count). `logs`: one file a session,
+named with its start (`...YYYYMMDD-HHMMSS...`); the file's last change is taken as the end.
 
 `screen` is where the popup and panel open. Colours are in [Theme.qml](app/Theme.qml). Profiles
 and their unlocks are in `~/.local/share/gta-achievements`; delete that folder to remove everything.

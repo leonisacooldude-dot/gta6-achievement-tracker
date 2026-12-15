@@ -15,7 +15,7 @@ profile in use; while there is none they wait in their file. In ~/.local/share/g
     tracker.py serve     for the app
     tracker.py list      print the list and what you have
 """
-import json, os, pathlib, re, secrets, select, stat, sys, time, unicodedata
+import datetime, glob, json, os, pathlib, re, secrets, select, stat, sys, time, unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 HOME = pathlib.Path.home()
@@ -34,6 +34,8 @@ FIRST_SYNC_QUIET = 20       # the first time, the game reports everything earned
                             # seconds: wait for this much silence and announce it as one
 PLAY_STEP_MAX = 5           # longer between two looks (the computer slept): not counted as playing
 PLAY_SAVE = 60              # seconds of playtime that a crash may lose
+SPAN_MAX = 2 * 86400        # one session from history longer than this is a mistake
+HISTORY_LINES = 100000
 
 
 def parse(line):
@@ -133,24 +135,28 @@ def clean_name(name):
 
 class Tracker:
     EMPTY = {"name": "", "icon": ICONS[0], "colour": COLOURS[0], "picture": "", "made": 0, "unlocked": {}, "progress": {},
-             "ids": {}, "unknown": {}, "revealed": [], "synced": False, "played": 0}
+             "ids": {}, "unknown": {}, "revealed": [], "synced": False, "sessions": []}
 
-    def __init__(self, achievements, sources, data=DATA, clock=time.time):
+    def __init__(self, achievements, sources, data=DATA, clock=time.time, history=()):
         self.list = achievements
         self.by_slug = {a["slug"]: a for a in achievements}
         self.dir, self.clock = pathlib.Path(data), clock
-        self.now = load(self.dir / "now.json", {"active": "", "files": {}})
+        self.now = load(self.dir / "now.json", {"active": "", "files": {}, "history": []})
+        self.history = [h for h in history if isinstance(h, dict)]
         self.sources = [Source(p, self.now["files"].setdefault(str(p), {})) for p in sources]
         self.profiles = {}                              # id -> its file's contents
         for file in sorted((self.dir / "profiles").glob("*.json")):
             profile = load(file, self.EMPTY)
             if re.fullmatch(r"[0-9a-f]{8}", file.stem) and clean_name(profile["name"]):
+                profile["sessions"] = merge(x for x in profile["sessions"]
+                                            if isinstance(x, list) and len(x) == 2 and all(type(t) is int for t in x))
                 self.profiles[file.stem] = profile
         if self.now["active"] not in self.profiles:
             self.now["active"] = next(iter(self.profiles), "")
         self.first, self.last_first = [], 0.0           # unlocks of the first sync, time of the latest
-        self.playing, self.session = False, 0.0         # a game is running (the app says), for how long
-        self.tick, self.carry, self.unsaved = None, 0.0, 0
+        self.playing = False                            # a game is running (the app says)
+        self.stretch = self.tick = 0                    # since when it has been counted, the last look
+        self.unsaved = 0
 
     @property
     def state(self):
@@ -193,29 +199,62 @@ class Tracker:
         return {"slug": slug, "id": key}
 
     def count_play(self):
-        """Adds the time since the last look to this session and to the profile's playtime."""
-        now = self.clock()
-        step = min(max(now - self.tick, 0), PLAY_STEP_MAX) if self.playing and self.tick is not None else 0
-        self.tick, self.session = now, self.session + step
-        if self.state and step:
-            self.carry += step
-            whole, self.carry = int(self.carry), self.carry % 1
-            self.state["played"] += whole
-            self.unsaved += whole
-            if self.unsaved >= PLAY_SAVE:
-                self.save()
+        """Counts the time since the last look as played. After a sleep a new stretch starts: True then."""
+        if not self.playing:
+            return False
+        now = int(self.clock())
+        gap, slept = now - self.tick, not 0 <= now - self.tick <= PLAY_STEP_MAX
+        if slept:
+            self.keep_play()
+            self.stretch, gap = now, 0
+        self.unsaved += gap
+        self.tick = now
+        if self.unsaved >= PLAY_SAVE and self.state:
+            self.keep_play()
+            self.save()
+        return slept
+
+    def keep_play(self):
+        """Puts the stretch counted so far into the profile's sessions."""
+        if self.state and self.tick > self.stretch:
+            self.state["sessions"] = merge(self.state["sessions"] + [[self.stretch, self.tick]])
 
     def set_playing(self, on):
         if on and not self.playing:
-            self.session, self.tick = 0.0, self.clock()
+            self.stretch = self.tick = int(self.clock())
+            self.playing = True
         elif not on and self.playing:
             self.count_play()
+            self.keep_play()
+            self.playing = False
             self.save()
-        self.playing = on
+
+    def import_history(self):
+        """Once each, the sessions other programs have kept (see README), into the profile in use. True if any."""
+        if not self.state:
+            return False
+        done = False
+        for h in self.history:
+            key = json.dumps(h, sort_keys=True)
+            if key not in self.now["history"]:
+                self.state["sessions"] = merge(self.state["sessions"] + read_history(h, self.clock()))
+                self.now["history"].append(key)
+                self.save()
+                done = True
+        return done
+
+    def playtime(self):
+        """(seconds played in all, seconds of the game running now or -1) for the profile in use."""
+        spans = merge(((self.state or self.EMPTY)["sessions"]) + ([[self.stretch, self.tick]] if self.playing else []))
+        total = sum(e - b for b, e in spans)
+        if not self.playing:
+            return total, -1
+        now = next((e - b for b, e in reversed(spans) if b <= self.stretch <= e), self.tick - self.stretch)
+        return total, now
 
     def poll(self):
         """Reads what's new. Returns (changed, [unlocks to announce], how many were imported)."""
-        self.count_play()                               # playtime alone isn't a change to show: the app counts on
+        moved = self.count_play() | self.import_history()     # playtime alone isn't a change to show: the app counts on
         if not self.state:
             return False, [], 0
         before = json.dumps([self.state, self.now], sort_keys=True)
@@ -239,7 +278,7 @@ class Tracker:
         changed = json.dumps([self.state, self.now], sort_keys=True) != before
         if changed:
             self.save()
-        return changed, news, imported
+        return changed or moved, news, imported
 
     def all_the_rest(self):
         """The achievement for having every other: the game doesn't report it, so it is given here."""
@@ -346,8 +385,9 @@ class Tracker:
             return False
         if id != self.now["active"]:
             self.count_play()                           # the time so far was the last one's
+            self.keep_play()
             self.save()
-            self.now["active"], self.first, self.carry = id, [], 0.0
+            self.now["active"], self.first, self.stretch = id, [], self.tick
         self.save()
         return True
 
@@ -371,8 +411,50 @@ class Tracker:
                 "count": sum(r["unlocked"] for r in rows), "sources": [src.path for src in self.sources],
                 "profile": self.summary(self.now["active"]) if self.state else None,
                 "profiles": [self.summary(id) for id in sorted(self.profiles, key=lambda i: self.profiles[i]["made"])],
-                "played": s["played"], "session": int(self.session) if self.playing else -1,
+                "played": self.playtime()[0], "session": self.playtime()[1],
                 "folder": str(self.dir / "profiles"), "icons": ICONS, "colours": COLOURS, "news": list(news), "imported": imported}
+
+
+def merge(spans):
+    """[[start, end], ...] -> the same time, sorted, without overlaps."""
+    out = []
+    for b, e in sorted(spans):
+        if e <= b:
+            continue
+        if out and b <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([b, e])
+    return out
+
+
+def read_history(h, now):
+    """Sessions another program kept, as [[start, end], ...]. Never raises. Kinds (in config.json "history"):
+    {"tsv": FILE}   lines of: start<TAB>end[<TAB>seconds open<TAB>seconds played], times in ISO 8601
+    {"logs": GLOB}  one file a session, named with its start (...YYYYMMDD-HHMMSS...); its last change is the end"""
+    out = []
+    def add(b, e):
+        if 946684800 <= b < e <= now + 60 and e - b <= SPAN_MAX:
+            out.append([int(b), int(e)])
+    try:
+        if isinstance(h.get("tsv"), str):
+            with open(os.path.expanduser(h["tsv"]), errors="replace") as f:
+                for _, line in zip(range(HISTORY_LINES), f):
+                    cols = line.rstrip("\n").split("\t")
+                    try:
+                        b, e = (datetime.datetime.fromisoformat(c).timestamp() for c in cols[:2])
+                        played = int(cols[3]) if len(cols) > 3 else e - b
+                    except ValueError:
+                        continue
+                    add(b, b + min(played, e - b))
+        elif isinstance(h.get("logs"), str):
+            for name in sorted(glob.glob(os.path.expanduser(h["logs"])))[:HISTORY_LINES]:
+                m = re.search(r"(\d{8})-(\d{6})", os.path.basename(name))
+                if m and os.path.isfile(name):
+                    add(datetime.datetime.strptime("".join(m.groups()), "%Y%m%d%H%M%S").timestamp(), os.path.getmtime(name))
+    except (OSError, ValueError, TypeError):
+        pass
+    return merge(out)
 
 
 def config():
@@ -433,7 +515,9 @@ def serve(tracker):
 def main():
     achievements = json.loads((HERE / "achievements.json").read_text())
     files = config().get("sources") or [DATA / "unlocks.jsonl"]
-    tracker = Tracker(achievements, [pathlib.Path(str(f)).expanduser() for f in files])
+    history = config().get("history")
+    tracker = Tracker(achievements, [pathlib.Path(str(f)).expanduser() for f in files],
+                      history=history if isinstance(history, list) else ())
     what = sys.argv[1] if len(sys.argv) == 2 else ""
     if what == "serve":
         serve(tracker)
